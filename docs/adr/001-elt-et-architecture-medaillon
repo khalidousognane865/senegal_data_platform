@@ -1,0 +1,76 @@
+# ADR-001 : Choix de l'ELT et de l'architecture médaillon
+
+- **Statut :** Accepté
+- **Date :** 10 décembre 2026
+- **Décision :** Architecture ELT avec organisation des données en couches Bronze, Silver et Gold.
+
+## 1. Contexte
+
+Les données publiques du Sénégal, notamment les données météorologiques, la qualité de l'air et les indicateurs socio-économiques, proviennent de plusieurs sources et API.
+
+Ces données sont dispersées, présentent des formats différents et nécessitent des traitements avant de pouvoir être exploitées et analysées.
+
+La plateforme doit permettre de centraliser ces données, de conserver leur historique et de garantir leur traçabilité. Elle doit également permettre de rejouer les traitements en cas d'erreur ou de modification des règles de transformation.
+
+## 2. Options étudiées
+
+Deux approches d'intégration des données ont été étudiées :
+
+### Option 1 : ETL (Extract, Transform, Load)
+
+Les données sont extraites des sources, transformées avant leur chargement dans le système de stockage.
+
+**Avantages :**
+- Les données sont transformées avant leur stockage final.
+- Les données chargées sont directement exploitables.
+
+**Inconvénients :**
+- Les données brutes ne sont pas nécessairement conservées.
+- Une modification des règles de transformation peut nécessiter une nouvelle extraction depuis la source.
+
+### Option 2 : ELT (Extract, Load, Transform)
+
+Les données sont extraites des sources, chargées dans leur forme brute, puis transformées directement dans l'environnement de stockage.
+
+**Avantages :**
+- Conservation des données originales.
+- Possibilité de rejouer les transformations sans interroger à nouveau les API.
+- Meilleure traçabilité et flexibilité dans les traitements.
+
+**Inconvénients :**
+- Besoin d'un espace de stockage plus important.
+- Nécessité d'organiser et de gérer plusieurs couches de données.
+
+## 3. Décision retenue
+
+L'approche **ELT** est retenue pour la Senegal Data Platform.
+
+Les données seront organisées selon une architecture médaillon composée de trois couches :
+
+- **Bronze :** conservation des données brutes telles qu'elles sont reçues des sources.
+- **Silver :** nettoyage, normalisation, validation et harmonisation des données.
+- **Gold :** données agrégées et structurées pour les analyses, les tableaux de bord et les usages métier.
+
+Cette organisation permettra de séparer les données originales des données transformées et des données prêtes à être exploitées.
+
+## 4. Conséquences de la décision
+
+### Conséquences positives
+
+- Conservation de l'historique des données collectées.
+- Possibilité de rejouer les transformations sans effectuer une nouvelle collecte.
+- Meilleure traçabilité des traitements.
+- Séparation claire entre ingestion, préparation et exploitation des données.
+- Facilité d'évolution de la plateforme et d'ajout de nouvelles sources.
+
+### Conséquences négatives
+
+- Consommation d'un espace de stockage plus important en raison de la conservation des données brutes et transformées.
+- Complexité supplémentaire liée à la gestion des différentes couches.
+- Nécessité de mettre en place des contrôles de qualité à chaque étape.
+
+## 5. Conclusion
+
+L'approche ELT associée à l'architecture médaillon constitue un choix adapté aux objectifs de la Senegal Data Platform.
+
+Elle privilégie la conservation des données originales, la traçabilité et la possibilité de rejouer les traitements. Malgré un besoin de stockage plus important, cette architecture offre une base évolutive et fiable pour la centralisation et l'exploitation des données publiques du Sénégal.
